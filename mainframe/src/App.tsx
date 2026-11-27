@@ -5,26 +5,15 @@
 
 import { useState } from 'react';
 import { Hero } from './components/Hero';
-import { Navbar, type DrawerMode } from './components/Navbar';
+import { Navbar } from './components/Navbar';
 import { ScrubVideo } from './components/ScrubVideo';
 import { ShowcaseDrawer } from './components/ShowcaseDrawer';
 import { TierShowcase, type TierFilter } from './components/TierShowcase';
-import {
-  DEFAULT_GAMEMODES,
-  DEFAULT_PROFILE,
-  loadStoredProfile,
-  loadStoredTiers,
-  saveStoredProfile,
-  saveStoredTiers,
-  type GamemodeTier,
-  type PlayerProfile,
-} from './data/tiers';
+import { GAMEMODE_TIERS, PLAYER_PROFILE } from './data/tiers';
 
 export default function App() {
-  const [profile, setProfile] = useState<PlayerProfile>(() => loadStoredProfile());
-  const [tiers, setTiers] = useState<GamemodeTier[]>(() => loadStoredTiers());
   const [filter, setFilter] = useState<TierFilter>('All');
-  const [drawer, setDrawer] = useState<DrawerMode>(null);
+  const [challengeOpen, setChallengeOpen] = useState(false);
 
   const scrollToSection = (sectionId: string) => {
     if (sectionId === 'top') {
@@ -47,59 +36,41 @@ export default function App() {
     scrollToSection('tiers');
   };
 
-  const handleUpdateTier = (updated: GamemodeTier) => {
-    setTiers((prev) => {
-      const next = prev.map((item) => (item.id === updated.id ? updated : item));
-      saveStoredTiers(next);
-      return next;
-    });
-  };
-
-  const handleUpdateProfile = (updated: PlayerProfile) => {
-    setProfile(updated);
-    saveStoredProfile(updated);
-  };
-
-  const handleResetDefaults = () => {
-    setProfile(DEFAULT_PROFILE);
-    setTiers(DEFAULT_GAMEMODES);
-    saveStoredProfile(DEFAULT_PROFILE);
-    saveStoredTiers(DEFAULT_GAMEMODES);
+  const handleViewLoadouts = () => {
+    scrollToSection('loadouts');
   };
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden">
       <ScrubVideo />
       <Navbar
-        profile={profile}
+        profile={PLAYER_PROFILE}
         onScrollToSection={scrollToSection}
-        onOpenDrawer={setDrawer}
+        onOpenChallenge={() => setChallengeOpen(true)}
       />
       <main>
         <Hero
-          profile={profile}
-          tiers={tiers}
+          profile={PLAYER_PROFILE}
+          tiers={GAMEMODE_TIERS}
           onViewAllTiers={handleViewAllTiers}
           onViewTierOne={handleViewTierOne}
-          onOpenDrawer={setDrawer}
+          onViewLoadouts={handleViewLoadouts}
+          onOpenChallenge={() => setChallengeOpen(true)}
         />
         <TierShowcase
-          profile={profile}
-          tiers={tiers}
+          profile={PLAYER_PROFILE}
+          tiers={GAMEMODE_TIERS}
           filter={filter}
           onFilterChange={setFilter}
-          onOpenDrawer={setDrawer}
+          onOpenChallenge={() => setChallengeOpen(true)}
           onBackToTop={() => scrollToSection('top')}
         />
       </main>
       <ShowcaseDrawer
-        drawer={drawer}
-        profile={profile}
-        tiers={tiers}
-        onClose={() => setDrawer(null)}
-        onUpdateTier={handleUpdateTier}
-        onUpdateProfile={handleUpdateProfile}
-        onResetDefaults={handleResetDefaults}
+        isOpen={challengeOpen}
+        profile={PLAYER_PROFILE}
+        tiers={GAMEMODE_TIERS}
+        onClose={() => setChallengeOpen(false)}
       />
     </div>
   );

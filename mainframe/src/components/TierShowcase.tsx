@@ -7,7 +7,6 @@ import {
   type TierRank,
 } from '../data/tiers';
 import { KitIcon } from './KitIcon';
-import type { DrawerMode } from './Navbar';
 
 export type TierFilter = 'All' | 'Tier 1' | 'Tier 2' | '1.21+ Kits' | 'Classic';
 
@@ -16,7 +15,7 @@ interface TierShowcaseProps {
   tiers: GamemodeTier[];
   filter: TierFilter;
   onFilterChange: (filter: TierFilter) => void;
-  onOpenDrawer: (drawer: DrawerMode) => void;
+  onOpenChallenge: () => void;
   onBackToTop: () => void;
 }
 
@@ -46,7 +45,7 @@ export function TierShowcase({
   tiers,
   filter,
   onFilterChange,
-  onOpenDrawer,
+  onOpenChallenge,
   onBackToTop,
 }: TierShowcaseProps) {
   const [copiedDiscord, setCopiedDiscord] = useState(false);
@@ -78,7 +77,7 @@ export function TierShowcase({
       setCopiedDiscord(true);
       setTimeout(() => setCopiedDiscord(false), 2000);
     } catch {
-      onOpenDrawer({ type: 'challenge' });
+      onOpenChallenge();
     }
   };
 
@@ -101,15 +100,9 @@ export function TierShowcase({
             </h2>
           </div>
 
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => onOpenDrawer({ type: 'edit-profile' })}
-              className="text-[15px] text-white/80 underline underline-offset-4 hover:text-white transition-colors cursor-pointer"
-            >
-              Customize profile &amp; tiers
-            </button>
-          </div>
+          <p className="text-[14px] text-white/55">
+            {profile.overallRank}
+          </p>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-8 border-b border-white/15 tabular-nums">
@@ -179,7 +172,7 @@ export function TierShowcase({
           </div>
 
           <p className="text-[14px] text-white/55 tabular-nums">
-            Showing {filteredTiers.length} of {tiers.length} modes · Click any kit to edit
+            Showing {filteredTiers.length} of {tiers.length} modes
           </p>
         </div>
 
@@ -199,16 +192,14 @@ export function TierShowcase({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredTiers.map((mode) => (
-              <button
+              <div
                 key={mode.id}
-                type="button"
-                onClick={() => onOpenDrawer({ type: 'kit', kitId: mode.id })}
-                className="group text-left border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] hover:border-white/35 rounded-2xl p-6 transition-colors duration-200 flex flex-col justify-between gap-6 cursor-pointer"
+                className="text-left border border-white/15 bg-white/[0.03] rounded-2xl p-6 flex flex-col justify-between gap-6"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0">
-                      <KitIcon kit={mode.id} className="w-7 h-7" />
+                    <div className="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0">
+                      <KitIcon kit={mode.id} className="w-8 h-8" />
                     </div>
                     <div>
                       <h3
@@ -242,11 +233,9 @@ export function TierShowcase({
                   <span>
                     Peak {mode.peakTier} · {mode.matches} Matches · {mode.winRate}% WR
                   </span>
-                  <span className="text-white/80 group-hover:translate-x-0.5 transition-transform">
-                    Inspect →
-                  </span>
+                  <span className="text-white/45">{mode.server}</span>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         )}
@@ -286,17 +275,8 @@ export function TierShowcase({
               <div className="md:col-span-2 text-[14px] text-white/60 tabular-nums">
                 {mode.tier} · {mode.server}
               </div>
-              <div className="md:col-span-6 text-[14px] text-white/80 leading-relaxed">
+              <div className="md:col-span-7 text-[14px] text-white/80 leading-relaxed">
                 {mode.loadout}
-              </div>
-              <div className="md:col-span-1 md:text-right">
-                <button
-                  type="button"
-                  onClick={() => onOpenDrawer({ type: 'kit', kitId: mode.id })}
-                  className="text-[14px] text-white underline underline-offset-2 hover:opacity-65 transition-opacity cursor-pointer"
-                >
-                  Edit
-                </button>
               </div>
             </div>
           ))}
@@ -319,7 +299,7 @@ export function TierShowcase({
           </div>
           <button
             type="button"
-            onClick={() => onOpenDrawer({ type: 'challenge' })}
+            onClick={onOpenChallenge}
             className="self-start sm:self-auto inline-flex items-center justify-center bg-white text-black rounded-full text-[14px] px-5 py-2 hover:opacity-85 transition-opacity cursor-pointer"
           >
             Request first-to-3 duel
@@ -390,22 +370,13 @@ export function TierShowcase({
           </button>
         </div>
 
-        <div className="flex items-center gap-6">
-          <button
-            type="button"
-            onClick={() => onOpenDrawer({ type: 'edit-profile' })}
-            className="hover:text-white transition-colors cursor-pointer"
-          >
-            Edit Tiers
-          </button>
-          <button
-            type="button"
-            onClick={onBackToTop}
-            className="hover:text-white transition-colors cursor-pointer"
-          >
-            Back to top ↑
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onBackToTop}
+          className="hover:text-white transition-colors cursor-pointer"
+        >
+          Back to top ↑
+        </button>
       </footer>
     </div>
   );

@@ -2,25 +2,26 @@ import { useEffect, useState } from 'react';
 import type { GamemodeTier, PlayerProfile } from '../data/tiers';
 import { useTypewriter } from '../hooks/useTypewriter';
 import { KitIcon } from './KitIcon';
-import type { DrawerMode } from './Navbar';
 
 interface HeroProps {
   profile: PlayerProfile;
   tiers: GamemodeTier[];
   onViewAllTiers: () => void;
   onViewTierOne: () => void;
-  onOpenDrawer: (drawer: DrawerMode) => void;
+  onViewLoadouts: () => void;
+  onOpenChallenge: () => void;
 }
 
 const TYPEWRITER_TEXT =
-  'Every Minecraft gamemode tested, ranked, and verified. Scroll down to inspect my full tier list or pick a kit below.';
+  'Every Minecraft gamemode tested, ranked, and verified. Scroll down to view my full tier list.';
 
 export function Hero({
   profile,
   tiers,
   onViewAllTiers,
   onViewTierOne,
-  onOpenDrawer,
+  onViewLoadouts,
+  onOpenChallenge,
 }: HeroProps) {
   const { displayed, done } = useTypewriter(TYPEWRITER_TEXT, 36, 500);
   const [pillsVisible, setPillsVisible] = useState(false);
@@ -40,7 +41,7 @@ export function Hero({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      onOpenDrawer({ type: 'challenge' });
+      onOpenChallenge();
     }
   };
 
@@ -90,7 +91,7 @@ export function Hero({
         </p>
 
         <div
-          className="flex flex-wrap gap-2 mb-5"
+          className="flex flex-wrap gap-2 mb-5 pointer-events-none select-none"
           style={{
             opacity: pillsVisible ? 1 : 0,
             transform: pillsVisible ? 'translateY(0)' : 'translateY(8px)',
@@ -98,21 +99,19 @@ export function Hero({
           }}
         >
           {tiers.map((mode) => (
-            <button
+            <div
               key={mode.id}
-              type="button"
               title={`${mode.name} — ${mode.tier}`}
-              onClick={() => onOpenDrawer({ type: 'kit', kitId: mode.id })}
-              className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-black/45 border border-white/20 backdrop-blur-sm text-white hover:bg-white/15 hover:border-white/50 transition-colors duration-200 cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/45 border border-white/20 backdrop-blur-sm text-white"
             >
-              <KitIcon kit={mode.id} className="w-5 h-5 shrink-0" />
+              <KitIcon kit={mode.id} className="w-6 h-6 shrink-0" />
               <span
                 className="text-[13px] tracking-tight tabular-nums leading-none"
                 style={{ fontFamily: 'var(--font-heading)' }}
               >
                 {mode.tier}
               </span>
-            </button>
+            </div>
           ))}
         </div>
 
@@ -142,15 +141,15 @@ export function Hero({
 
           <button
             type="button"
-            onClick={() => onOpenDrawer({ type: 'edit-profile' })}
+            onClick={onViewLoadouts}
             className="inline-flex items-center justify-center bg-white text-black border border-black/10 rounded-full text-[13px] sm:text-[15px] px-4 sm:px-5 py-[0.3em] mx-[0.2em] mb-[0.4em] whitespace-nowrap hover:bg-black hover:text-white transition-colors duration-200 cursor-pointer"
           >
-            Edit my tiers
+            Verified loadouts
           </button>
 
           <button
             type="button"
-            onClick={() => onOpenDrawer({ type: 'challenge' })}
+            onClick={onOpenChallenge}
             className="inline-flex items-center justify-center bg-white text-black border border-black/10 rounded-full text-[13px] sm:text-[15px] px-4 sm:px-5 py-[0.3em] mx-[0.2em] mb-[0.4em] whitespace-nowrap hover:bg-black hover:text-white transition-colors duration-200 cursor-pointer"
           >
             Challenge to a duel

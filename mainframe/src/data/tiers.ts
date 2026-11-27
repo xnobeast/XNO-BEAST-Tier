@@ -22,8 +22,7 @@ export type KitId =
   | 'axe'
   | 'uhc'
   | 'smp'
-  | 'mace'
-  | 'bedwars';
+  | 'mace';
 
 export interface GamemodeTier {
   id: KitId;
@@ -59,36 +58,6 @@ export interface MatchRecord {
   date: string;
 }
 
-export const TIER_OPTIONS: TierRank[] = [
-  'HT1',
-  'LT1',
-  'HT2',
-  'LT2',
-  'HT3',
-  'LT3',
-  'HT4',
-  'LT4',
-  'HT5',
-  'LT5',
-  'Retired',
-  'Unranked',
-];
-
-export const TIER_POINTS: Record<TierRank, number> = {
-  HT1: 60,
-  LT1: 45,
-  HT2: 30,
-  LT2: 20,
-  HT3: 10,
-  LT3: 6,
-  HT4: 4,
-  LT4: 3,
-  HT5: 2,
-  LT5: 1,
-  Retired: 0,
-  Unranked: 0,
-};
-
 export const TIER_DESCRIPTIONS: Record<TierRank, string> = {
   HT1: 'High Tier 1',
   LT1: 'Low Tier 1',
@@ -104,7 +73,7 @@ export const TIER_DESCRIPTIONS: Record<TierRank, string> = {
   Unranked: 'Unranked',
 };
 
-export const DEFAULT_PROFILE: PlayerProfile = {
+export const PLAYER_PROFILE: PlayerProfile = {
   ign: 'XNO_BEAST',
   region: 'AS',
   discord: 'xnobeast',
@@ -112,7 +81,7 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   overallRank: 'Combat Master · #14',
 };
 
-export const DEFAULT_GAMEMODES: GamemodeTier[] = [
+export const GAMEMODE_TIERS: GamemodeTier[] = [
   {
     id: 'vanilla',
     name: 'Vanilla (Crystal)',
@@ -233,21 +202,6 @@ export const DEFAULT_GAMEMODES: GamemodeTier[] = [
     notes: 'Clean elytra-to-mace hotbar swaps and wind-charge height resets.',
     lastTested: 'Nov 2026',
   },
-  {
-    id: 'bedwars',
-    name: 'Bedwars',
-    shortLabel: 'Bridge & Void Clutches',
-    category: 'Classic',
-    tier: 'LT2',
-    peakTier: 'HT2',
-    points: 20,
-    matches: 490,
-    winRate: 77,
-    server: 'hypixel.net',
-    loadout: 'Iron Armor, Knockback Stick, Wool Blocks, TNT, Fireballs, Ender Pearl',
-    notes: 'Fast vertical bridge-fights, fireball jumps, and zero-block void saves.',
-    lastTested: 'Oct 2026',
-  },
 ];
 
 export const RECENT_MATCHES: MatchRecord[] = [
@@ -297,54 +251,3 @@ export const RECENT_MATCHES: MatchRecord[] = [
     date: 'Nov 12, 2026',
   },
 ];
-
-const STORAGE_KEY_PROFILE = 'mainframe_mc_profile_v1';
-const STORAGE_KEY_TIERS = 'mainframe_mc_tiers_v1';
-
-export function loadStoredProfile(): PlayerProfile {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_PROFILE);
-    if (!raw) return DEFAULT_PROFILE;
-    const parsed = JSON.parse(raw) as Partial<PlayerProfile>;
-    if (parsed.ign === 'Mainframe') {
-      parsed.ign = DEFAULT_PROFILE.ign;
-    }
-    if (parsed.discord === 'mainframe.pvp' || parsed.discord === 'xno_beast.pvp') {
-      parsed.discord = DEFAULT_PROFILE.discord;
-    }
-    if (parsed.region === 'NA / EU') {
-      parsed.region = DEFAULT_PROFILE.region;
-    }
-    return { ...DEFAULT_PROFILE, ...parsed };
-  } catch {
-    return DEFAULT_PROFILE;
-  }
-}
-
-export function saveStoredProfile(profile: PlayerProfile): void {
-  try {
-    localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
-export function loadStoredTiers(): GamemodeTier[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_TIERS);
-    if (!raw) return DEFAULT_GAMEMODES;
-    const parsed = JSON.parse(raw) as GamemodeTier[];
-    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_GAMEMODES;
-    return parsed;
-  } catch {
-    return DEFAULT_GAMEMODES;
-  }
-}
-
-export function saveStoredTiers(tiers: GamemodeTier[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY_TIERS, JSON.stringify(tiers));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
