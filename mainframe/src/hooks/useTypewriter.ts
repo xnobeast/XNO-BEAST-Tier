@@ -1,9 +1,19 @@
 import { useEffect, useState } from 'react';
 
-export function useTypewriter(text: string, speed = 38, startDelay = 600) {
+export function useTypewriter(
+  text: string,
+  speed = 38,
+  startDelay = 600,
+  enabled = true
+) {
   const [charCount, setCharCount] = useState(0);
 
   useEffect(() => {
+    if (!enabled) {
+      setCharCount(0);
+      return;
+    }
+
     setCharCount(0);
 
     let intervalId: ReturnType<typeof setInterval> | undefined;
@@ -28,10 +38,10 @@ export function useTypewriter(text: string, speed = 38, startDelay = 600) {
         clearInterval(intervalId);
       }
     };
-  }, [text, speed, startDelay]);
+  }, [text, speed, startDelay, enabled]);
 
   return {
     displayed: text.slice(0, charCount),
-    done: charCount >= text.length,
+    done: enabled && charCount >= text.length,
   };
 }

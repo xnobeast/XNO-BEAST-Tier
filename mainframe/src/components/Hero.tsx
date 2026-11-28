@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { GamemodeTier, PlayerProfile } from '../data/tiers';
+import type { GamemodeTier, PlayerProfile, TierRank } from '../data/tiers';
 import { useTypewriter } from '../hooks/useTypewriter';
 import { KitIcon } from './KitIcon';
+import { MinecraftBees } from './MinecraftBees';
 
 interface HeroProps {
   profile: PlayerProfile;
   tiers: GamemodeTier[];
+  ready: boolean;
   onViewAllTiers: () => void;
   onViewTierOne: () => void;
   onViewLoadouts: () => void;
@@ -15,25 +17,46 @@ interface HeroProps {
 const TYPEWRITER_TEXT =
   'Every Minecraft gamemode tested, ranked, and verified. Scroll down to view my full tier list.';
 
+function getHotbarSlotClass(tier: TierRank): string {
+  if (tier === 'HT1') {
+    return 'border-amber-400/55 mc-enchant-sheen';
+  }
+  if (tier === 'LT1') {
+    return 'border-amber-300/35';
+  }
+  if (tier === 'HT2' || tier === 'LT2') {
+    return 'border-sky-400/35';
+  }
+  return 'border-white/20';
+}
+
+function getHotbarTierColor(tier: TierRank): string {
+  if (tier === 'HT1' || tier === 'LT1') return 'text-amber-300';
+  if (tier === 'HT2' || tier === 'LT2') return 'text-sky-300';
+  return 'text-white/80';
+}
+
 export function Hero({
   profile,
   tiers,
+  ready,
   onViewAllTiers,
   onViewTierOne,
   onViewLoadouts,
   onOpenChallenge,
 }: HeroProps) {
-  const { displayed, done } = useTypewriter(TYPEWRITER_TEXT, 36, 500);
+  const { displayed, done } = useTypewriter(TYPEWRITER_TEXT, 34, 250, ready);
   const [pillsVisible, setPillsVisible] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    if (!ready) return;
     const timer = setTimeout(() => {
       setPillsVisible(true);
-    }, 400);
+    }, 200);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [ready]);
 
   const handleCopyIgn = async () => {
     try {
@@ -51,11 +74,12 @@ export function Hero({
       className="relative z-[1] h-screen flex flex-col justify-end pb-12 md:justify-center md:pb-0 px-5 sm:px-8 md:px-10 overflow-hidden"
     >
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/45 via-black/15 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/50 via-black/20 to-transparent"
         aria-hidden="true"
       />
+      <MinecraftBees />
 
-      <div className="max-w-xl relative z-10">
+      <div className="max-w-2xl relative z-10">
         <div
           className="pointer-events-none select-none mb-5 sm:mb-6"
           style={{
@@ -72,7 +96,7 @@ export function Hero({
         </div>
 
         <p
-          className="text-white mb-5 sm:mb-6"
+          className="text-white mb-5 sm:mb-6 max-w-xl"
           style={{
             fontSize: 'clamp(18px, 4vw, 26px)',
             lineHeight: 1.35,
@@ -91,28 +115,35 @@ export function Hero({
         </p>
 
         <div
-          className="flex flex-wrap gap-2 mb-5 pointer-events-none select-none"
+          className="mb-5 pointer-events-none select-none"
           style={{
             opacity: pillsVisible ? 1 : 0,
             transform: pillsVisible ? 'translateY(0)' : 'translateY(8px)',
             transition: 'opacity 0.4s ease, transform 0.4s ease',
           }}
         >
-          {tiers.map((mode) => (
-            <div
-              key={mode.id}
-              title={`${mode.name} — ${mode.tier}`}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/45 border border-white/20 backdrop-blur-sm text-white"
-            >
-              <KitIcon kit={mode.id} className="w-6 h-6 shrink-0" />
-              <span
-                className="text-[13px] tracking-tight tabular-nums leading-none"
-                style={{ fontFamily: 'var(--font-heading)' }}
+          <div className="mc-hotbar inline-flex flex-wrap gap-1.5 p-1.5 rounded-xl border border-white/20 backdrop-blur-md">
+            {tiers.map((mode, idx) => (
+              <div
+                key={mode.id}
+                className={`mc-slot relative w-[58px] sm:w-[66px] pt-2.5 pb-1.5 px-1 rounded-lg border flex flex-col items-center justify-center gap-1.5 ${getHotbarSlotClass(
+                  mode.tier
+                )}`}
               >
-                {mode.tier}
-              </span>
-            </div>
-          ))}
+                <span className="mc-pixel absolute top-1 left-1.5 text-[8px] leading-none text-white/35">
+                  {idx + 1}
+                </span>
+                <KitIcon kit={mode.id} className="w-7 h-7 shrink-0" />
+                <span
+                  className={`mc-pixel text-[11px] leading-none tracking-tight tabular-nums ${getHotbarTierColor(
+                    mode.tier
+                  )}`}
+                >
+                  {mode.tier}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div
@@ -159,7 +190,7 @@ export function Hero({
             type="button"
             onClick={handleCopyIgn}
             aria-label={`Copy ${profile.ign} Minecraft IGN`}
-            className="inline-flex items-center justify-center text-white bg-transparent border border-white rounded-full text-[13px] sm:text-[15px] px-4 sm:px-5 py-[0.3em] mx-[0.2em] mb-[0.4em] whitespace-nowrap gap-2 sm:gap-3 hover:bg-white hover:text-black transition-colors duration-200 cursor-pointer"
+            className="inline-flex items-center justify-center text-white bg-black/30 backdrop-blur-sm border border-white rounded-full text-[13px] sm:text-[15px] px-4 sm:px-5 py-[0.3em] mx-[0.2em] mb-[0.4em] whitespace-nowrap gap-2 sm:gap-3 hover:bg-white hover:text-black transition-colors duration-200 cursor-pointer"
           >
             <span>
               {copied ? 'Copied IGN: ' : 'IGN: '}

@@ -3,17 +3,23 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
+import { Preloader } from './components/Preloader';
 import { ScrubVideo } from './components/ScrubVideo';
 import { ShowcaseDrawer } from './components/ShowcaseDrawer';
 import { TierShowcase, type TierFilter } from './components/TierShowcase';
 import { GAMEMODE_TIERS, PLAYER_PROFILE } from './data/tiers';
 
 export default function App() {
+  const [preloaderDone, setPreloaderDone] = useState(false);
   const [filter, setFilter] = useState<TierFilter>('All');
   const [challengeOpen, setChallengeOpen] = useState(false);
+
+  const handlePreloaderComplete = useCallback(() => {
+    setPreloaderDone(true);
+  }, []);
 
   const scrollToSection = (sectionId: string) => {
     if (sectionId === 'top') {
@@ -42,6 +48,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden">
+      <Preloader text={PLAYER_PROFILE.ign} onComplete={handlePreloaderComplete} />
       <ScrubVideo />
       <Navbar
         profile={PLAYER_PROFILE}
@@ -52,6 +59,7 @@ export default function App() {
         <Hero
           profile={PLAYER_PROFILE}
           tiers={GAMEMODE_TIERS}
+          ready={preloaderDone}
           onViewAllTiers={handleViewAllTiers}
           onViewTierOne={handleViewTierOne}
           onViewLoadouts={handleViewLoadouts}

@@ -27,6 +27,8 @@ const FILTER_OPTIONS: TierFilter[] = [
   'Classic',
 ];
 
+const XP_SEGMENTS = 18;
+
 function getTierAccentClass(tier: TierRank): string {
   if (tier === 'HT1' || tier === 'LT1') {
     return 'text-amber-300';
@@ -38,6 +40,29 @@ function getTierAccentClass(tier: TierRank): string {
     return 'text-emerald-300';
   }
   return 'text-white/70';
+}
+
+function getTierCardFrameClass(tier: TierRank): string {
+  if (tier === 'HT1') {
+    return 'border-amber-400/45 mc-enchant-sheen';
+  }
+  if (tier === 'LT1') {
+    return 'border-amber-300/25';
+  }
+  if (tier === 'HT2' || tier === 'LT2') {
+    return 'border-sky-400/25';
+  }
+  return 'border-white/15';
+}
+
+function getWinBarColorClass(tier: TierRank): string {
+  if (tier === 'HT1' || tier === 'LT1') {
+    return 'bg-gradient-to-r from-amber-400 to-yellow-300';
+  }
+  if (tier === 'HT2' || tier === 'LT2') {
+    return 'bg-gradient-to-r from-sky-400 to-cyan-300';
+  }
+  return 'bg-emerald-400';
 }
 
 export function TierShowcase({
@@ -64,6 +89,8 @@ export function TierShowcase({
     (t) => t.tier === 'HT1' || t.tier === 'LT1'
   ).length;
   const totalPoints = tiers.reduce((sum, t) => sum + t.points, 0);
+  const maxPoints = tiers.length * 60;
+  const filledSegments = Math.round((totalPoints / maxPoints) * XP_SEGMENTS);
   const avgWinRate =
     rankedModes.length > 0
       ? Math.round(
@@ -82,14 +109,14 @@ export function TierShowcase({
   };
 
   return (
-    <div className="relative z-[1] bg-neutral-950/92 backdrop-blur-md text-white border-t border-white/15">
+    <div className="relative z-[1] mc-obsidian-grid text-white border-t border-red-500/35">
       <section
         id="tiers"
         className="max-w-6xl mx-auto px-5 sm:px-8 md:px-10 pt-20 pb-16"
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-white/15">
           <div>
-            <p className="text-[14px] text-white/60 mb-2">
+            <p className="mc-pixel text-[12px] tracking-wide text-red-400/90 mb-3">
               {profile.ign} · {profile.region} · {profile.primaryServer}
             </p>
             <h2
@@ -100,9 +127,11 @@ export function TierShowcase({
             </h2>
           </div>
 
-          <p className="text-[14px] text-white/55">
-            {profile.overallRank}
-          </p>
+          <div className="mc-slot border border-white/15 rounded-xl px-4 py-2.5 self-start md:self-auto">
+            <span className="mc-pixel text-[12px] text-amber-300">
+              {profile.overallRank}
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-8 border-b border-white/15 tabular-nums">
@@ -118,7 +147,7 @@ export function TierShowcase({
           <div>
             <p className="text-[13px] text-white/55 mb-1">Tier 1 Placements</p>
             <p
-              className="text-[28px] sm:text-[32px] tracking-tight"
+              className="text-[28px] sm:text-[32px] tracking-tight text-amber-300"
               style={{ fontFamily: 'var(--font-heading)' }}
             >
               {tierOneCount}
@@ -136,7 +165,7 @@ export function TierShowcase({
           <div>
             <p className="text-[13px] text-white/55 mb-1">Average Win Rate</p>
             <p
-              className="text-[28px] sm:text-[32px] tracking-tight"
+              className="text-[28px] sm:text-[32px] tracking-tight text-emerald-300"
               style={{ fontFamily: 'var(--font-heading)' }}
             >
               {avgWinRate}%
@@ -144,11 +173,42 @@ export function TierShowcase({
           </div>
         </div>
 
+        {/* Minecraft XP Level Progress Bar */}
+        <div className="py-5 border-b border-white/15">
+          <div className="flex items-center justify-between gap-4 mb-2 tabular-nums">
+            <span className="mc-pixel text-[11px] text-[#80FF20]">
+              LVL {totalPoints} · COMBAT XP
+            </span>
+            <span className="mc-pixel text-[11px] text-white/50">
+              {totalPoints} / {maxPoints} PTS
+            </span>
+          </div>
+          <div
+            className="grid gap-1 p-1 bg-black/80 border border-white/15 rounded-md"
+            style={{ gridTemplateColumns: `repeat(${XP_SEGMENTS}, minmax(0, 1fr))` }}
+            aria-label={`Combat XP progress: ${totalPoints} of ${maxPoints} points`}
+          >
+            {Array.from({ length: XP_SEGMENTS }).map((_, idx) => {
+              const filled = idx < filledSegments;
+              return (
+                <div
+                  key={idx}
+                  className={`h-2 rounded-[1px] ${
+                    filled
+                      ? 'bg-[#80FF20] shadow-[0_0_8px_rgba(128,255,32,0.45)]'
+                      : 'bg-white/[0.06]'
+                  }`}
+                />
+              );
+            })}
+          </div>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-4 py-8">
           <div
             role="tablist"
             aria-label="Filter gamemodes"
-            className="inline-flex flex-wrap items-center gap-1 p-1 bg-white/5 border border-white/10 rounded-xl"
+            className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#121016] border border-white/15 rounded-xl"
           >
             {FILTER_OPTIONS.map((option) => {
               const active = filter === option;
@@ -161,7 +221,7 @@ export function TierShowcase({
                   onClick={() => onFilterChange(option)}
                   className={`px-3.5 py-1.5 text-[14px] rounded-lg transition-colors duration-200 whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-white text-black'
+                      ? 'bg-white text-black font-medium'
                       : 'text-white/70 hover:text-white'
                   }`}
                 >
@@ -171,13 +231,13 @@ export function TierShowcase({
             })}
           </div>
 
-          <p className="text-[14px] text-white/55 tabular-nums">
-            Showing {filteredTiers.length} of {tiers.length} modes
+          <p className="mc-pixel text-[11px] text-white/55 tabular-nums">
+            SHOWING {filteredTiers.length} / {tiers.length} KITS
           </p>
         </div>
 
         {filteredTiers.length === 0 ? (
-          <div className="py-16 border border-white/15 rounded-2xl text-center">
+          <div className="py-16 mc-slot border border-white/15 rounded-2xl text-center">
             <p className="text-[18px] text-white/80 mb-3">
               No gamemodes match the &ldquo;{filter}&rdquo; filter.
             </p>
@@ -194,11 +254,13 @@ export function TierShowcase({
             {filteredTiers.map((mode) => (
               <div
                 key={mode.id}
-                className="text-left border border-white/15 bg-white/[0.03] rounded-2xl p-6 flex flex-col justify-between gap-6"
+                className={`mc-slot text-left border rounded-2xl p-6 flex flex-col justify-between gap-5 ${getTierCardFrameClass(
+                  mode.tier
+                )}`}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0">
+                    <div className="w-13 h-13 rounded-xl bg-[#0B0910] border border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.9)] flex items-center justify-center shrink-0">
                       <KitIcon kit={mode.id} className="w-8 h-8" />
                     </div>
                     <div>
@@ -216,24 +278,34 @@ export function TierShowcase({
 
                   <div className="text-right shrink-0 tabular-nums">
                     <span
-                      className={`block text-[26px] leading-none tracking-tight ${getTierAccentClass(
+                      className={`mc-pixel block text-[22px] leading-none tracking-tight ${getTierAccentClass(
                         mode.tier
                       )}`}
-                      style={{ fontFamily: 'var(--font-heading)' }}
                     >
                       {mode.tier}
                     </span>
-                    <span className="block text-[12px] text-white/55 mt-1">
+                    <span className="block text-[12px] text-white/55 mt-1.5">
                       {TIER_DESCRIPTIONS[mode.tier]}
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[13px] text-white/60 tabular-nums">
-                  <span>
-                    Peak {mode.peakTier} · {mode.matches} Matches · {mode.winRate}% WR
-                  </span>
-                  <span className="text-white/45">{mode.server}</span>
+                <div className="space-y-3">
+                  <div className="h-1.5 w-full bg-black/80 rounded-sm overflow-hidden border border-white/10">
+                    <div
+                      className={`h-full ${getWinBarColorClass(mode.tier)}`}
+                      style={{ width: `${mode.winRate}%` }}
+                    />
+                  </div>
+
+                  <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[13px] text-white/65 tabular-nums">
+                    <span>
+                      Peak {mode.peakTier} · {mode.matches} Matches · {mode.winRate}% WR
+                    </span>
+                    <span className="mc-pixel text-[10px] text-white/50">
+                      {mode.server}
+                    </span>
+                  </div>
                 </div>
               </div>
             ))}
@@ -246,7 +318,9 @@ export function TierShowcase({
         className="max-w-6xl mx-auto px-5 sm:px-8 md:px-10 py-16 border-t border-white/15"
       >
         <div className="mb-10">
-          <p className="text-[14px] text-white/55 mb-2">Verified Kits &amp; Servers</p>
+          <p className="mc-pixel text-[11px] text-red-400/90 mb-2">
+            VERIFIED KITS &amp; SERVERS
+          </p>
           <h2
             className="text-[28px] sm:text-[34px] leading-tight tracking-tight"
             style={{ fontFamily: 'var(--font-heading)' }}
@@ -259,11 +333,11 @@ export function TierShowcase({
           {tiers.map((mode) => (
             <div
               key={mode.id}
-              className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline"
+              className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-center"
             >
               <div className="md:col-span-3 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0">
-                  <KitIcon kit={mode.id} className="w-5 h-5" />
+                <span className="w-9 h-9 rounded-lg bg-[#0B0910] border border-white/15 shadow-[inset_0_2px_4px_rgba(0,0,0,0.9)] flex items-center justify-center shrink-0">
+                  <KitIcon kit={mode.id} className="w-6 h-6" />
                 </span>
                 <span
                   className="text-[17px] text-white"
@@ -272,10 +346,14 @@ export function TierShowcase({
                   {mode.name}
                 </span>
               </div>
-              <div className="md:col-span-2 text-[14px] text-white/60 tabular-nums">
-                {mode.tier} · {mode.server}
+              <div className="md:col-span-3 flex items-center gap-2 text-[13px] tabular-nums">
+                <span className={`mc-pixel text-[12px] ${getTierAccentClass(mode.tier)}`}>
+                  {mode.tier}
+                </span>
+                <span className="text-white/35">·</span>
+                <span className="text-white/60">{mode.server}</span>
               </div>
-              <div className="md:col-span-7 text-[14px] text-white/80 leading-relaxed">
+              <div className="md:col-span-6 text-[14px] text-white/80 leading-relaxed">
                 {mode.loadout}
               </div>
             </div>
@@ -289,7 +367,9 @@ export function TierShowcase({
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-[14px] text-white/55 mb-2">Recent Ranked Sets</p>
+            <p className="mc-pixel text-[11px] text-red-400/90 mb-2">
+              RECENT RANKED SETS
+            </p>
             <h2
               className="text-[28px] sm:text-[34px] leading-tight tracking-tight"
               style={{ fontFamily: 'var(--font-heading)' }}
@@ -306,7 +386,7 @@ export function TierShowcase({
           </button>
         </div>
 
-        <div className="overflow-x-auto border border-white/15 rounded-2xl">
+        <div className="mc-slot overflow-x-auto border border-white/15 rounded-2xl">
           <table className="w-full text-left border-collapse text-[14px] tabular-nums">
             <thead>
               <tr className="border-b border-white/15 text-white/55">
@@ -326,7 +406,7 @@ export function TierShowcase({
                     <td className="py-3.5 px-5 text-white">
                       <div className="flex items-center gap-2.5">
                         {matchedKit && (
-                          <KitIcon kit={matchedKit.id} className="w-4 h-4 shrink-0" />
+                          <KitIcon kit={matchedKit.id} className="w-5 h-5 shrink-0" />
                         )}
                         <span>{match.mode}</span>
                       </div>
@@ -334,8 +414,8 @@ export function TierShowcase({
                     <td className="py-3.5 px-5 text-white/80">{match.opponent}</td>
                     <td className="py-3.5 px-5 text-white">{match.score}</td>
                     <td
-                      className={`py-3.5 px-5 ${
-                        match.result === 'Win' ? 'text-emerald-300' : 'text-white/60'
+                      className={`py-3.5 px-5 mc-pixel text-[12px] ${
+                        match.result === 'Win' ? 'text-[#80FF20]' : 'text-white/55'
                       }`}
                     >
                       {match.result}

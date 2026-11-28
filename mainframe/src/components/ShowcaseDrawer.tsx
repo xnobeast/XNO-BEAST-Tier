@@ -67,7 +67,7 @@ export function ShowcaseDrawer({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg h-full bg-neutral-950 text-white px-6 sm:px-8 py-6 sm:py-8 flex flex-col justify-between overflow-y-auto border-l border-white/15"
+        className="w-full max-w-lg h-full mc-obsidian-grid text-white px-6 sm:px-8 py-6 sm:py-8 flex flex-col justify-between overflow-y-auto border-l border-red-500/30"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
@@ -88,7 +88,7 @@ export function ShowcaseDrawer({
           </div>
 
           <div className="pt-8">
-            <p className="text-[14px] text-white/55 mb-2">
+            <p className="mc-pixel text-[11px] text-red-400/90 mb-2">
               {profile.region} · {profile.primaryServer}
             </p>
             <h2
