@@ -11,7 +11,7 @@ interface BeeConfig {
 const HERO_BEES: BeeConfig[] = [
   {
     id: 'bee-1',
-    className: 'top-[18%] right-[10%] sm:right-[14%]',
+    className: 'top-[22%] right-[32%] sm:right-[28%]',
     sizeClass: 'w-9 h-9 sm:w-11 sm:h-11',
     duration: '4.6s',
     delay: '0s',
@@ -19,7 +19,7 @@ const HERO_BEES: BeeConfig[] = [
   },
   {
     id: 'bee-2',
-    className: 'top-[32%] right-[24%] hidden sm:block',
+    className: 'top-[38%] right-[22%] hidden sm:block',
     sizeClass: 'w-8 h-8',
     duration: '5.4s',
     delay: '-1.6s',

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GamemodeTier, PlayerProfile, TierRank } from '../data/tiers';
 import { useTypewriter } from '../hooks/useTypewriter';
 import { KitIcon } from './KitIcon';
+import { HangingSpiderMan } from './HangingSpiderMan';
 import { MinecraftBees } from './MinecraftBees';
 
 interface HeroProps {
@@ -78,6 +79,7 @@ export function Hero({
         aria-hidden="true"
       />
       <MinecraftBees />
+      <HangingSpiderMan />
 
       <div className="max-w-2xl relative z-10">
         <div

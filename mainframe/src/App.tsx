@@ -5,6 +5,7 @@
 
 import { useCallback, useState } from 'react';
 import { Hero } from './components/Hero';
+import { MinecraftParticles } from './components/MinecraftParticles';
 import { Navbar } from './components/Navbar';
 import { Preloader } from './components/Preloader';
 import { ScrubVideo } from './components/ScrubVideo';
@@ -49,11 +50,11 @@ export default function App() {
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden">
       <Preloader text={PLAYER_PROFILE.ign} onComplete={handlePreloaderComplete} />
+      <MinecraftParticles enabled={preloaderDone} />
       <ScrubVideo />
       <Navbar
         profile={PLAYER_PROFILE}
         onScrollToSection={scrollToSection}
-        onOpenChallenge={() => setChallengeOpen(true)}
       />
       <main>
         <Hero
