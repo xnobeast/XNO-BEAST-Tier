@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const SPIDERMAN_SRC = '/assets/aistudio/image_53c361c4.png';
-const SWING_DURATION_MS = 3200;
+const SWING_DURATION_MS = 5200;
 
 interface ProcessedSpiderMan {
   url: string;
@@ -12,6 +12,7 @@ interface RestMetrics {
   restX: number;
   restY: number;
   restWidth: number;
+  restHeight: number;
   vw: number;
   vh: number;
 }
@@ -283,6 +284,7 @@ export function HangingSpiderMan() {
 
   const spideyBtnRef = useRef<HTMLButtonElement>(null);
   const spideyImgRef = useRef<HTMLImageElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
   const webAnchorRef = useRef<SVGGElement>(null);
   const webBorderRef = useRef<SVGLineElement>(null);
   const webCoreRef = useRef<SVGLineElement>(null);
@@ -342,6 +344,7 @@ export function HangingSpiderMan() {
           guideRect.width * (cutout.anchorPercent / 100),
         restY: Math.max(4, guideRect.top - stageRect.top),
         restWidth: guideRect.width,
+        restHeight: guideRect.height,
         vw: stageRect.width,
         vh: stageRect.height,
       };
@@ -400,10 +403,13 @@ export function HangingSpiderMan() {
       angleDeg: number,
       scale: number,
       nearFactor: number,
-      hoverMix: number
+      hoverMix: number,
+      bubbleMix: number,
+      m: RestMetrics
     ) => {
       const btn = spideyBtnRef.current;
       const img = spideyImgRef.current;
+      const bubble = bubbleRef.current;
       const anchorGroup = webAnchorRef.current;
       const webBorder = webBorderRef.current;
       const webCore = webCoreRef.current;
@@ -434,6 +440,21 @@ export function HangingSpiderMan() {
       )})) drop-shadow(0 0 ${glowBlur.toFixed(
         1
       )}px rgba(239,68,68,${glowAlpha.toFixed(2)}))`;
+
+      if (bubble) {
+        if (bubbleMix > 0.01) {
+          const halfW = (bubble.offsetWidth || 220) * 0.5 + 14;
+          const bx = Math.max(halfW, Math.min(m.vw - halfW, px));
+          const by = Math.min(m.vh - 76, py + m.restHeight * scale + 10);
+          const popScale = 0.76 + bubbleMix * 0.24;
+          bubble.style.opacity = bubbleMix.toFixed(3);
+          bubble.style.transform = `translate3d(${bx.toFixed(2)}px, ${by.toFixed(
+            2
+          )}px, 0) translate(-50%, 0%) scale(${popScale.toFixed(3)})`;
+        } else {
+          bubble.style.opacity = '0';
+        }
+      }
 
       if (anchorGroup) {
         anchorGroup.setAttribute('transform', `translate(${ax.toFixed(2)}, 0)`);
@@ -467,28 +488,35 @@ export function HangingSpiderMan() {
 
         if (swing.active) {
           const rawT = Math.min(1, (now - swing.startTime) / SWING_DURATION_MS);
-          const u =
-            rawT < 0.5
-              ? 2 * rawT * rawT
-              : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
 
-          const sample = sampleKeyPoints(swing.keyPoints, u);
+          const sample = sampleKeyPoints(swing.keyPoints, rawT);
           const dx = sample.px - sample.ax;
           const dy = Math.max(24, sample.py);
           const rawAngle = (-Math.atan2(dx, dy) * 180) / Math.PI;
           const clampedAngle = Math.max(-52, Math.min(52, rawAngle));
-          const launchBlend = smoothstep(0.0, 0.08, rawT);
-          const landBlend = 1 - smoothstep(0.86, 1.0, rawT);
+          const launchBlend = smoothstep(0.0, 0.06, rawT);
+          const landBlend = 1 - smoothstep(0.88, 1.0, rawT);
           const angleDeg = clampedAngle * launchBlend * landBlend;
 
-          const settleBlend = smoothstep(0.9, 1.0, rawT);
+          const settleBlend = smoothstep(0.92, 1.0, rawT);
           const px = sample.px + (m.restX - sample.px) * settleBlend;
           const py = sample.py + (m.restY - sample.py) * settleBlend;
           const ax = sample.ax + (m.restX - sample.ax) * settleBlend;
           const scale = sample.scale + (1.0 - sample.scale) * settleBlend;
           const nearFactor = Math.max(0, Math.min(1, scale - 1));
 
-          applyVisuals(px, py, ax, angleDeg, scale, nearFactor, 0);
+          let bubbleMix = 0;
+          if (rawT >= 0.19 && rawT <= 0.66) {
+            if (rawT < 0.24) {
+              bubbleMix = smoothstep(0.19, 0.24, rawT);
+            } else if (rawT > 0.60) {
+              bubbleMix = 1 - smoothstep(0.60, 0.66, rawT);
+            } else {
+              bubbleMix = 1;
+            }
+          }
+
+          applyVisuals(px, py, ax, angleDeg, scale, nearFactor, 0, bubbleMix, m);
 
           if (rawT >= 1) {
             swing.active = false;
@@ -511,7 +539,9 @@ export function HangingSpiderMan() {
             angleDeg,
             scale,
             0,
-            hoverLevelRef.current
+            hoverLevelRef.current,
+            0,
+            m
           );
         }
       }
@@ -537,53 +567,67 @@ export function HangingSpiderMan() {
       keyPoints: [
         { t: 0.0, px: restX, py: restY, ax: restX, scale: 1.0 },
         {
-          t: 0.13,
-          px: restX - vw * 0.12,
-          py: vh * 0.18,
+          t: 0.09,
+          px: restX - vw * 0.13,
+          py: vh * 0.16,
           ax: vw * 0.56,
-          scale: 1.2,
+          scale: 1.24,
         },
         {
-          t: 0.30,
+          t: 0.21,
           px: vw * 0.50,
-          py: vh * 0.34,
-          ax: vw * 0.46,
-          scale: 1.95,
+          py: vh * 0.27,
+          ax: vw * 0.49,
+          scale: 1.96,
         },
         {
-          t: 0.47,
-          px: vw * 0.15,
+          t: 0.35,
+          px: vw * 0.495,
+          py: vh * 0.285,
+          ax: vw * 0.495,
+          scale: 2.02,
+        },
+        {
+          t: 0.49,
+          px: vw * 0.505,
+          py: vh * 0.28,
+          ax: vw * 0.495,
+          scale: 2.0,
+        },
+        {
+          t: 0.61,
+          px: vw * 0.49,
+          py: vh * 0.27,
+          ax: vw * 0.48,
+          scale: 1.92,
+        },
+        {
+          t: 0.75,
+          px: vw * 0.16,
           py: vh * 0.22,
           ax: vw * 0.44,
-          scale: 1.2,
+          scale: 1.24,
         },
         {
-          t: 0.56,
-          px: vw * 0.14,
-          py: vh * 0.24,
-          ax: vw * 0.44,
-          scale: 1.16,
-        },
-        {
-          t: 0.71,
-          px: vw * 0.52,
-          py: vh * 0.32,
-          ax: vw * 0.52,
-          scale: 1.85,
-        },
-        {
-          t: 0.85,
-          px: restX - vw * 0.045,
-          py: restY + vh * 0.13,
-          ax: restX,
-          scale: 1.14,
+          t: 0.86,
+          px: vw * 0.54,
+          py: vh * 0.30,
+          ax: vw * 0.56,
+          scale: 1.44,
         },
         {
           t: 0.94,
-          px: restX - vw * 0.006,
-          py: restY + vh * 0.024,
+          px: restX - vw * 0.02,
+          py: restY + vh * 0.06,
           ax: restX,
-          scale: 1.02,
+          scale: 1.06,
+        },
+        {
+          t: 0.98,
+          px: restX - vw * 0.002,
+          py: restY + vh * 0.008,
+          ax: restX,
+          scale: 1.01,
         },
         { t: 1.0, px: restX, py: restY, ax: restX, scale: 1.0 },
       ],
@@ -633,6 +677,42 @@ export function HangingSpiderMan() {
           strokeLinecap="round"
         />
       </svg>
+
+      {/* Comic speech bubble shown when Spider-Man pauses close to the middle */}
+      <div
+        ref={bubbleRef}
+        className="pointer-events-none absolute top-0 left-0 z-10"
+        style={{
+          opacity: 0,
+          transformOrigin: '50% 0%',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <div className="relative bg-white text-black border-[2.5px] border-black rounded-2xl px-4 py-2 sm:px-5 sm:py-2.5 shadow-[4px_4px_0_#000] whitespace-nowrap">
+          <svg
+            width="18"
+            height="12"
+            viewBox="0 0 18 12"
+            className="absolute -top-[11px] left-1/2 -translate-x-1/2"
+            aria-hidden="true"
+          >
+            <path
+              d="M2 12 L9 1 L16 12 Z"
+              fill="#ffffff"
+              stroke="#000000"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+            <rect x="3" y="10" width="12" height="3" fill="#ffffff" />
+          </svg>
+          <span
+            className="block text-[13px] sm:text-[15px] font-bold tracking-tight"
+            style={{ fontFamily: 'var(--font-heading)' }}
+          >
+            You Wanna Challenge Me ??
+          </span>
+        </div>
+      </div>
 
       {/* Single persistent Spider-Man element (never remounted or swapped) */}
       <button

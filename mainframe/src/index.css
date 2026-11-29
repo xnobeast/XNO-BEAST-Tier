@@ -107,13 +107,198 @@ body {
   }
 }
 
+@keyframes maskRibbonScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes heroSpiderFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) scale(1.012);
+  }
+}
+
+@keyframes crimsonSunPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.96;
+  }
+  50% {
+    transform: scale(1.035);
+    opacity: 1;
+  }
+}
+
+@keyframes holoScanSweep {
+  0% {
+    transform: translateY(-20%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(115%);
+    opacity: 0;
+  }
+}
+
+@keyframes holoSnapRing {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes webShotZip {
+  0% {
+    stroke-dashoffset: 220;
+    opacity: 0.6;
+  }
+  45% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+}
+
+@keyframes spideyCursorSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shutterTopClose {
+  0% {
+    transform: translate3d(0, -100%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes shutterTopOpen {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@keyframes shutterBottomClose {
+  0% {
+    transform: translate3d(0, 100%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes shutterBottomOpen {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes pageContentEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes redCirclePulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.1);
+    opacity: 0;
+  }
+}
+
+.spidey-cursor-enabled,
+.spidey-cursor-enabled * {
+  cursor: none !important;
+}
+
+.spidey-cursor-ring {
+  animation: spideyCursorSpin 12s linear infinite;
+}
+
+.shutter-top-close {
+  animation: shutterTopClose 0.34s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+.shutter-top-open {
+  animation: shutterTopOpen 0.38s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+.shutter-bottom-close {
+  animation: shutterBottomClose 0.34s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+.shutter-bottom-open {
+  animation: shutterBottomOpen 0.38s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+.page-enter {
+  animation: pageContentEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.red-circle-pulse {
+  animation: redCirclePulse 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mc-bee-float,
   .mc-bee-wing,
   .pb-preloader,
   .pb-letter,
   .spidey-swing,
-  .spidey-bounce {
+  .spidey-bounce,
+  .spidey-ribbon-track,
+  .hero-spidey-float,
+  .crimson-sun-pulse,
+  .holo-scan-sweep,
+  .holo-snap-ring,
+  .web-shot-zip,
+  .spidey-cursor-ring,
+  .shutter-top-close,
+  .shutter-top-open,
+  .shutter-bottom-close,
+  .shutter-bottom-open,
+  .page-enter,
+  .red-circle-pulse {
     animation: none !important;
   }
 }

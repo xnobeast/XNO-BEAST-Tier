@@ -5,6 +5,7 @@ interface ShowcaseDrawerProps {
   isOpen: boolean;
   profile: PlayerProfile;
   tiers: GamemodeTier[];
+  initialMode?: string;
   onClose: () => void;
 }
 
@@ -12,10 +13,13 @@ export function ShowcaseDrawer({
   isOpen,
   profile,
   tiers,
+  initialMode,
   onClose,
 }: ShowcaseDrawerProps) {
   const [challengerIgn, setChallengerIgn] = useState('');
-  const [challengeMode, setChallengeMode] = useState(tiers[0]?.name ?? 'Vanilla (Crystal)');
+  const [challengeMode, setChallengeMode] = useState(
+    initialMode || tiers[0]?.name || 'Vanilla (Crystal)'
+  );
   const [challengeServer, setChallengeServer] = useState(profile.primaryServer);
   const [challengeNote, setChallengeNote] = useState('');
   const [challengeError, setChallengeError] = useState('');
@@ -26,8 +30,9 @@ export function ShowcaseDrawer({
       setChallengeError('');
       setChallengeSent(false);
       setChallengeServer(profile.primaryServer);
+      setChallengeMode(initialMode || tiers[0]?.name || 'Vanilla (Crystal)');
     }
-  }, [isOpen, profile.primaryServer]);
+  }, [isOpen, profile.primaryServer, initialMode, tiers]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -149,7 +154,7 @@ export function ShowcaseDrawer({
                     >
                       {tiers.map((m) => (
                         <option key={m.id} value={m.name}>
-                          {m.name} ({m.tier})
+                          {m.name}
                         </option>
                       ))}
                     </select>

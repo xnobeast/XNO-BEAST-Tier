@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BeastTitleLogo } from './BeastTitleLogo';
 
 interface PreloaderProps {
   text?: string;
@@ -38,8 +39,6 @@ export function Preloader({ text = 'XNO_BEAST', onComplete }: PreloaderProps) {
 
   if (unmounted) return null;
 
-  const letters = text.split('');
-
   return (
     <div
       aria-hidden={hiding}
@@ -50,28 +49,8 @@ export function Preloader({ text = 'XNO_BEAST', onComplete }: PreloaderProps) {
         animation: 'pbInvert 1s ease-out 2.55s forwards',
       }}
     >
-      <div className="px-6 text-center select-none">
-        <div
-          className="inline-flex items-baseline justify-center tracking-[0.06em] uppercase font-medium"
-          style={{
-            fontFamily: 'var(--font-heading)',
-            fontSize: 'clamp(36px, 8.5vw, 96px)',
-            lineHeight: 1,
-          }}
-          aria-label={text}
-        >
-          {letters.map((char, idx) => (
-            <span
-              key={`${char}-${idx}`}
-              className="pb-letter inline-block opacity-0"
-              style={{
-                animation: `pbLetterReveal 1.6s ease-out ${0.2 + idx * 0.14}s forwards`,
-              }}
-            >
-              {char}
-            </span>
-          ))}
-        </div>
+      <div className="px-4 sm:px-6 text-center select-none">
+        <BeastTitleLogo text={text} />
       </div>
     </div>
   );
